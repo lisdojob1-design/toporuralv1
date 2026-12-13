@@ -1,0 +1,39 @@
+TOPORURAL - NAVEGAÇÃO DE CAMPO
+
+COMO PUBLICAR NA VERCEL
+1. Acesse vercel.com/drop, entre na sua conta e arraste o arquivo ZIP
+   (ou a pasta descompactada). O index.html precisa ficar no primeiro nível.
+2. Escolha o nome do projeto e toque em Deploy. Não há etapa de build.
+   Sem conta, a publicação é temporária: resgate o projeto para mantê-la.
+3. No celular, abra o endereço principal (produção) e permita a localização.
+4. Instale: Android (Chrome) menu > Adicionar à tela inicial.
+   iPhone (Safari) Compartilhar > Adicionar à Tela de Início.
+5. No iPhone, cadastre ou importe os pontos DENTRO do app instalado.
+6. Antes de ir ao campo: abra uma vez, ligue o modo avião e abra de novo.
+
+USO
+- Pontos: cadastre ou importe os pontos. Exporte uma cópia de segurança.
+- Navegar: escolha origem e destino, toque em INICIAR NAVEGAÇÃO.
+  A navegação é sempre da sua posição atual até o destino (B), em linha reta.
+  A origem (A) serve de referência: linha A-B e quanto você se afastou dela.
+- Caminhe com o celular na mão, de pé para a frente e nivelado.
+
+LIMITES
+- Tela apagada ou app em segundo plano: o navegador para o GPS. Leve bateria extra.
+- O alerta de direção errada usa o seu deslocamento, não a bússola. Leva
+  cerca de 30 s andando quando o aparelho não informa o rumo; pode passar
+  de 1 min andando devagar com GPS fraco.
+- Parado, a seta usa a bússola do aparelho, se houver.
+- A linha reta não considera rios, cercas, grotas ou mata fechada.
+- Mapa offline: ficam guardadas só as partes já vistas. O OpenStreetMap não
+  permite baixar áreas antecipadamente. Sem mapa, continuam a grade, os
+  pontos, a trilha e toda a navegação.
+- Precisão de GPS de celular é de metros. Não serve para demarcação legal.
+  Leve um segundo meio de orientação e avise alguém do seu trajeto.
+
+ATUALIZAÇÕES
+- Publique no MESMO projeto, para o endereço não mudar. Os pontos ficam
+  guardados no aparelho e presos ao endereço.
+- Ao alterar qualquer arquivo, mude 'topo-app-v1' em sw.js para 'topo-app-v2'
+  (e assim por diante), ou o celular continuará usando a versão antiga.
+  Depois, abra o app com internet, feche e abra de novo.

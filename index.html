@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="dia">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173a2b">
+<title>TopoRural — Navegação de campo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icone-192.png">
+<link rel="apple-touch-icon" href="icons/icone-192.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <div class="logo">Topo<span>Rural</span></div>
+  <button id="chip-gps" class="chip" data-nivel="off"><i></i><span id="txt-gps">GPS desligado</span></button>
+  <button id="btn-tema" class="chip" aria-label="Alternar tema claro e escuro">◐</button>
+</header>
+<div id="aviso" role="alert" hidden></div>
+
+<main>
+<section class="pagina ativa" id="pg-navegar">
+  <div id="painel">
+    <div id="escolha">
+      <label>Origem (A)<select id="nav-origem"></select></label>
+      <label>Destino (B)<select id="nav-dest"></select></label>
+      <div id="resumo-ab" class="resumo">Selecione o destino para começar.</div>
+    </div>
+    <div id="hud" hidden>
+      <div id="faixa" data-estado="indefinido" role="status">Aguardando GPS</div>
+      <div class="hud-linha">
+        <div id="seta-caixa">
+          <svg id="seta" viewBox="-50 -50 100 100"><path d="M0-44 30 6 12 2 12 42 -12 42 -12 2 -30 6Z"/></svg>
+          <small id="fonte-rumo">sem orientação</small>
+        </div>
+        <div class="hud-num">
+          <div id="dist" class="dist">—</div>
+          <div class="sub">até o destino</div>
+          <div id="correcao" class="correcao">—</div>
+        </div>
+      </div>
+    </div>
+    <dl id="detalhes">
+      <div><dt>Azimute até B</dt><dd id="d-az">—</dd></div>
+      <div><dt>Meu rumo</dt><dd id="d-rumo">—</dd></div>
+      <div><dt>Diferença</dt><dd id="d-dif">—</dd></div>
+      <div><dt>Na bússola (magnético)</dt><dd id="d-mag">—</dd></div>
+      <div><dt>Velocidade</dt><dd id="d-vel">—</dd></div>
+      <div><dt>Precisão GPS</dt><dd id="d-prec">—</dd></div>
+      <div><dt>A → B</dt><dd id="d-ab">—</dd></div>
+      <div><dt>Fora da linha A–B</dt><dd id="d-desvio">—</dd></div>
+      <div class="largo"><dt>Minha posição</dt><dd id="d-pos">—</dd></div>
+      <div class="largo"><dt>Destino</dt><dd id="d-destpos">—</dd></div>
+    </dl>
+  </div>
+
+  <div id="mapa-caixa">
+    <div id="mapa"></div>
+    <div class="botoes-mapa">
+      <button id="btn-mais" aria-label="Aproximar">＋</button>
+      <button id="btn-menos" aria-label="Afastar">－</button>
+      <button id="btn-centro" aria-label="Centralizar em mim">◎</button>
+      <button id="btn-rot" aria-pressed="false" aria-label="Girar mapa conforme o rumo">N↑</button>
+      <button id="btn-info" aria-pressed="false" aria-label="Mostrar detalhes">ⓘ</button>
+      <button id="btn-mapa-opc" aria-label="Opções do mapa e da trilha">☰</button>
+    </div>
+    <div id="credito">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
+  </div>
+
+  <div class="acao">
+    <button id="btn-nav" class="btn btn-principal">▶ INICIAR NAVEGAÇÃO</button>
+  </div>
+</section>
+
+<section class="pagina" id="pg-pontos">
+  <div class="card">
+    <h2>Marcar onde estou</h2>
+    <button class="btn btn-principal" id="btn-marcar">📍 Salvar minha posição do GPS</button>
+  </div>
+  <div class="card">
+    <h2>Adicionar coordenadas</h2>
+    <label>Nome do ponto<input type="text" id="nome-colar" placeholder="Ex.: Marco 1, Divisa Norte"></label>
+    <label>Cole as coordenadas<input type="text" id="coord-colar" placeholder="-10.47479, -36.63794" inputmode="text"></label>
+    <div id="preview-coord" class="nota" hidden></div>
+    <button class="btn btn-principal" id="btn-colado">Salvar ponto</button>
+    <p class="ou">ou digite separado</p>
+    <div class="row2">
+      <label>Latitude<input type="number" id="lat-manual" step="any"></label>
+      <label>Longitude<input type="number" id="lon-manual" step="any"></label>
+    </div>
+    <button class="btn" id="btn-manual">Salvar separado</button>
+    <details>
+      <summary>Como pegar coordenadas no Google Maps</summary>
+      <ol>
+        <li>Abra o Google Maps e vá até o local do terreno.</li>
+        <li>Segure o dedo no ponto exato até aparecer o marcador.</li>
+        <li>Toque nas coordenadas que aparecem para copiar.</li>
+        <li>Cole no campo acima e salve.</li>
+      </ol>
+      <a class="btn" href="https://maps.google.com" target="_blank" rel="noopener">Abrir Google Maps</a>
+    </details>
+  </div>
+  <div class="card">
+    <h2>Pontos salvos <span id="cont-pontos">(0)</span></h2>
+    <ul id="lista-pontos"></ul>
+    <div class="row2">
+      <button class="btn" id="btn-exportar">Exportar pontos</button>
+      <label class="btn">Importar pontos<input type="file" id="arq-importar" accept=".json,application/json" hidden></label>
+    </div>
+    <button class="btn btn-perigo" id="btn-limpar">Limpar todos</button>
+  </div>
+</section>
+
+<section class="pagina" id="pg-calculo">
+  <div class="card">
+    <h2>Calcular entre dois pontos</h2>
+    <label>Ponto de origem (A)<select id="sel-pa"></select></label>
+    <label>Ponto de destino (B)<select id="sel-pb"></select></label>
+    <button class="btn btn-principal" id="btn-calc">Calcular</button>
+    <div id="res-calculo"></div>
+  </div>
+  <div class="card centro">
+    <h2>Rosa dos ventos</h2>
+    <svg viewBox="0 0 160 160" width="170" height="170">
+      <circle cx="80" cy="80" r="76" fill="none" stroke="currentColor" stroke-width="2" opacity=".35"/>
+      <g fill="currentColor" font-size="13" font-weight="700" text-anchor="middle"><text x="80" y="20">N</text><text x="147" y="85">L</text><text x="80" y="151">S</text><text x="13" y="85">O</text></g>
+      <g id="agulha"><polygon points="80,28 73,80 87,80" fill="#e8590c"/><polygon points="80,132 73,80 87,80" fill="currentColor" opacity=".4"/></g>
+    </svg>
+    <div id="bussola-txt">aguardando cálculo</div>
+  </div>
+</section>
+
+<section class="pagina" id="pg-jaloes">
+  <div class="card">
+    <h2>Pontos intermediários (jalões)</h2>
+    <label>Ponto de origem (A)<select id="jal-pa"></select></label>
+    <label>Ponto de destino (B)<select id="jal-pb"></select></label>
+    <label>Número de jalões<input type="number" id="jal-num" value="5" min="1" max="50"></label>
+    <button class="btn btn-principal" id="btn-jaloes">Gerar jalões</button>
+  </div>
+  <div id="res-jaloes"></div>
+</section>
+
+<section class="pagina" id="pg-area">
+  <div class="card">
+    <h2>Área do terreno</h2>
+    <p class="nota">Marque 3 ou mais pontos na ordem do perímetro. A ordem de marcação é a usada.</p>
+    <div id="area-checks"></div>
+    <button class="btn btn-principal" id="btn-area">Calcular área</button>
+  </div>
+  <div id="res-area"></div>
+</section>
+</main>
+
+<nav>
+  <button class="aba ativa" data-pg="navegar"><b>🧭</b>Navegar</button>
+  <button class="aba" data-pg="pontos"><b>📍</b>Pontos</button>
+  <button class="aba" data-pg="calculo"><b>📐</b>Cálculo</button>
+  <button class="aba" data-pg="jaloes"><b>🚩</b>Jalões</button>
+  <button class="aba" data-pg="area"><b>⬠</b>Área</button>
+</nav>
+
+<dialog id="opcoes">
+  <h2>Mapa, trilha e GPS</h2>
+  <label>Precisão máxima aceita
+    <select id="op-prec"><option value="15">15 m (área aberta)</option><option value="25">25 m (padrão)</option><option value="40">40 m (mata densa)</option></select></label>
+  <label>Orientação da seta
+    <select id="op-seta"><option value="auto">Automática: deslocamento, bússola quando parado</option><option value="bussola">Sempre pela bússola do aparelho</option></select></label>
+  <div class="row2">
+    <button class="btn" id="btn-gpx">Exportar trilha (GPX)</button>
+    <button class="btn btn-perigo" id="btn-limpar-trilha">Apagar trilha</button>
+  </div>
+  <h3>Mapa sem internet</h3>
+  <p class="nota" id="info-cache"></p>
+  <label>Servidor de mapa próprio (opcional)<input type="text" id="op-url" placeholder="https://servidor/{z}/{x}/{y}.png"></label>
+  <label class="linha"><input type="checkbox" id="op-permite"> Este servidor autoriza baixar mapas para uso offline</label>
+  <button class="btn" id="btn-baixar">Baixar a área visível</button>
+  <p class="nota" id="info-baixar">O OpenStreetMap padrão não permite download antecipado. Só as partes que você já visualizou ficam guardadas.</p>
+  <button class="btn btn-principal" id="btn-fechar">Fechar</button>
+</dialog>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/declinacao.js"></script>
+<script src="geo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
